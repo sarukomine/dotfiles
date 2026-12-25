@@ -1,0 +1,4 @@
+# dotfiles-managed-zshrc
+# Copied to ~/.zshrc by fresh.sh; the real config lives in ~/.dotfiles/.zshrc.
+# App-generated or machine-local lines can be appended below; the repo stays clean.
+[[ -r "$HOME/.dotfiles/.zshrc" ]] && source "$HOME/.dotfiles/.zshrc"
