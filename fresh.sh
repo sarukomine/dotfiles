@@ -62,6 +62,9 @@ if grep -Eq '^[[:space:]]*[^#[:space:]]' "$SETAPP_APP_LIST" 2>/dev/null; then
     fi
 fi
 
+# Set macOS preferences - we will run this last because this will reload the shell
+source "$HOME/.dotfiles/.macos"
+
 # Remind the user to set Battery Health manually only if the charge limit is not 85%
 CHARGE_LIMIT_UI="$(defaults read com.apple.batteryui.charging.mac com.apple.batteryui.charging.mac.prior.limit 2>/dev/null || true)"
 CHARGE_LIMIT_PMSET="$(pmset -g battlimit 2>/dev/null || true)"
@@ -70,7 +73,11 @@ if [[ "$CHARGE_LIMIT_UI" != "85" ]] && [[ ! "$CHARGE_LIMIT_PMSET" =~ (^|[^0-9])8
     printf '%s\n' '提醒：請到「系統設定 → 電池 → 電池健康度」手動設定：充電上限 85%、開啟最佳化電池充電。'
 fi
 
-# Set macOS preferences - we will run this last because this will reload the shell
-source "$HOME/.dotfiles/.macos"
+# LaunchOS has no CLI or URL scheme for importing backups, so remind the user to import it manually
+LAUNCHOS_BACKUP="$HOME/.dotfiles/apps/launchos/backup.launchos"
+
+if [[ -f "$LAUNCHOS_BACKUP" ]]; then
+    printf '\n%s\n' "提醒：請在 LaunchOS 手動匯入 ${LAUNCHOS_BACKUP}（選擇「匯入備份」），完成後按「確認匯入」。匯入會覆蓋目前的 layout。"
+fi
 
 printf '\n完成。請注意，部分變更需要登出或重新啟動後才會生效。\n'
