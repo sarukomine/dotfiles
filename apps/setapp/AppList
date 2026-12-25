@@ -1,0 +1,9 @@
+# Setapp AppList: one app name per line, as shown in Setapp.
+# Installed by fresh.sh (or apps/setapp/install.sh) using Setapp's own URL scheme.
+# Setapp must be installed and signed in first.
+#
+# Add the apps you want below:
+DevUtils
+TablePlus
+Usage
+CleanMyMac
