@@ -3,9 +3,9 @@
 # Thanks to Mathias Bynens!
 # ~/.macos — https://mths.be/macos
 
-# Close any open System Preferences panes, to prevent them from overriding
+# Close any open System Settings panes, to prevent them from overriding
 # settings we’re about to change
-osascript -e 'tell application "System Preferences" to quit'
+osascript -e 'tell application "System Settings" to quit'
 
 # Ask for the administrator password upfront
 sudo -v
@@ -17,7 +17,7 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 # General UI/UX                                                               #
 ###############################################################################
 
-# Set computer name (as done via System Preferences -> Sharing)
+# Set computer name (as done via System Settings -> General -> Sharing)
 sudo scutil --set ComputerName "Alvin MacBook"
 sudo scutil --set HostName "Alvin MacBook"
 sudo scutil --set LocalHostName "Alvin-MacBook"
@@ -32,6 +32,10 @@ defaults write NSGlobalDomain NSTableViewDefaultSizeMode -int 2
 # Expand print panel by default
 defaults write NSGlobalDomain PMPrintingExpandedStateForPrint -bool true
 defaults write NSGlobalDomain PMPrintingExpandedStateForPrint2 -bool true
+
+# Expand save panel by default
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 -bool true
 
 # Automatically quit printer app once the print jobs complete
 defaults write com.apple.print.PrintingPrefs "Quit When Finished" -bool true
@@ -49,6 +53,17 @@ defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int
 # Enable full keyboard access for all controls
 # (e.g. enable Tab in modal dialogs)
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+
+# Disable smart quotes, dashes, and other automatic text substitutions
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticTextReplacementEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+
+# Disable press-and-hold accent menu so keys repeat
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
@@ -77,9 +92,6 @@ sudo pmset -c sleep 0
 # Set machine sleep to 30 minutes on battery
 sudo pmset -b sleep 30
 
-# Never go into computer sleep mode
-sudo systemsetup -setcomputersleep Off >> /dev/null 2>&1
-
 # Hibernation mode
 # 0: Disable hibernation (speeds up entering sleep mode)
 # 3: Copy RAM to disk so the system state can still be restored in case of a
@@ -102,6 +114,14 @@ defaults write com.apple.screensaver askForPasswordDelay -int 0
 defaults write NSGlobalDomain AppleFontSmoothing -int 1
 
 ###############################################################################
+# Sound                                                                       #
+###############################################################################
+
+# Mute output by default; macOS remembers volume per output device, so
+# headphones restore their own level when connected
+osascript -e 'set volume output volume 0'
+
+###############################################################################
 # Finder                                                                      #
 ###############################################################################
 
@@ -110,6 +130,19 @@ defaults write com.apple.finder "_FXSortFoldersFirstOnDesktop" -bool true
 
 # Finder: show all filename extensions
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+
+# Finder: show hidden files
+defaults write com.apple.finder AppleShowAllFiles -bool true
+
+# Finder: show path bar and status bar
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder ShowStatusBar -bool true
+
+# Finder: show full POSIX path in window title
+defaults write com.apple.finder _FXShowPosixPathInTitle -bool true
+
+# Finder: allow Cmd+Q to quit Finder
+defaults write com.apple.finder QuitMenuItem -bool true
 
 # Keep folders on top when sorting by name
 defaults write com.apple.finder _FXSortFoldersFirst -bool true
@@ -136,8 +169,8 @@ defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 /usr/libexec/PlistBuddy -c "Set :FK_StandardViewSettings:IconViewSettings:iconSize 44" ~/Library/Preferences/com.apple.finder.plist
 /usr/libexec/PlistBuddy -c "Set :StandardViewSettings:IconViewSettings:iconSize 44" ~/Library/Preferences/com.apple.finder.plist
 
-# Use list view in all Finder windows by default
-# Four-letter codes for the other view modes: `icnv`, `clmv`, `glyv`
+# Use column view in all Finder windows by default
+# Four-letter codes for the other view modes: `icnv`, `Nlsv`, `glyv`
 defaults write com.apple.finder FXPreferredViewStyle -string "clmv"
 
 ###############################################################################
@@ -150,18 +183,11 @@ defaults write com.apple.dock tilesize -int 40
 # Change minimize/maximize window effect
 defaults write com.apple.dock mineffect -string "genie"
 
-# Minimize windows into their application’s icon
-defaults write com.apple.dock minimize-to-application -bool false
-
 # Enable spring loading for all Dock items
 defaults write com.apple.dock enable-spring-load-actions-on-all-items -bool true
 
 # Show indicator lights for open applications in the Dock
 defaults write com.apple.dock show-process-indicators -bool true
-
-# Change the layout of Launchpad
-defaults write com.apple.dock springboard-columns -int 8
-defaults write com.apple.dock springboard-rows -int 5
 
 # Wipe all (default) app icons from the Dock
 # This is only really useful when setting up a new Mac, or if you don’t use
@@ -169,13 +195,17 @@ defaults write com.apple.dock springboard-rows -int 5
 defaults write com.apple.dock persistent-apps -array
 
 # Add some app icons into the Dock
-APP=("/System/Applications/Launchpad.app"
-     "/Applications/iTerm.app"
-     "/Applications/Arc.app"
+APP=("/Applications/LaunchOS.app"
+     "/Applications/Ghostty.app"
+     "/Applications/Cra.app"
      "/Applications/Google Chrome.app"
+     "/Applications/OpenCode.app"
      "/Applications/Visual Studio Code.app"
-     "/Applications/Sequel Ace.app"
+     "/Applications/Lerd.app"
      "/System/Applications/Music.app"
+     "/System/Applications/Passwords.app"
+     "/System/Applications/iPhone Mirroring.app"
+     "/System/Library/CoreServices/Siri.app"
      "/System/Applications/System Settings.app")
 
 for ((i = 0; i < ${#APP[@]}; i++))
@@ -193,39 +223,16 @@ defaults write com.apple.dock dashboard-in-overlay -bool true
 defaults write com.apple.dock mru-spaces -bool false
 
 ###############################################################################
-# Safari & WebKit                                                             #
-###############################################################################
-
-# Privacy: don’t send search queries to Apple
-sudo defaults write com.apple.Safari UniversalSearchEnabled -bool false
-sudo defaults write com.apple.Safari SuppressSearchSuggestions -bool true
-
-# Enable the Develop menu and the Web Inspector in Safari
-sudo defaults write com.apple.Safari IncludeDevelopMenu -bool true
-sudo defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
-sudo defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled -bool true
-
-# Warn about fraudulent websites
-sudo defaults write com.apple.Safari WarnAboutFraudulentWebsites -bool true
-
-# Update extensions automatically
-sudo defaults write com.apple.Safari InstallExtensionUpdatesAutomatically -bool true
-
-###############################################################################
-# Terminal & iTerm 2                                                          #
+# Terminal & Ghostty                                                          #
 ###############################################################################
 
 # Only use UTF-8 in Terminal.app
-defaults write com.apple.terminal StringEncodings -array 4
+defaults write com.apple.Terminal StringEncodings -array 4
 
-# Don’t display the annoying prompt when quitting iTerm
-defaults write com.googlecode.iterm2 PromptOnQuit -bool false
+# Enable Secure Keyboard Entry in Terminal.app
+defaults write com.apple.Terminal SecureKeyboardEntry -bool true
 
-# Specify the preferences directory
-defaults write com.googlecode.iterm2.plist PrefsCustomFolder -string "~/.dotfiles/apps/iterm2"
-
-# Tell iTerm2 to use the custom preferences in the directory
-defaults write com.googlecode.iterm2.plist LoadPrefsFromCustomFolder -bool true
+# Ghostty reads its config from apps/ghostty/config, symlinked into place by fresh.sh
 
 ###############################################################################
 # Activity Monitor                                                            #
@@ -275,7 +282,6 @@ defaults write com.google.Chrome PMPrintingExpandedStateForPrint2 -bool true
 ###############################################################################
 
 APP=("Activity Monitor"
-     "Address Book"
      "Calendar"
      "cfprefsd"
      "Contacts"
@@ -285,10 +291,7 @@ APP=("Activity Monitor"
      "Mail"
      "Messages"
      "Photos"
-     "Safari"
-     "Spectacle"
-     "SystemUIServer"
-     "Terminal")
+     "SystemUIServer")
 
 for ((i = 0; i < ${#APP[@]}; i++))
 do
